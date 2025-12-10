@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regina di Cuori - Tagliategli la testa!</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #300000;
+            color: #fff0f0;
+            min-height: 100vh;
+            overflow: hidden;
+            font-family: 'Times New Roman', serif;
+            position: relative;
+        }
+
+        .background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 20% 80%, #8b0000 0%, transparent 40%),
+                radial-gradient(circle at 80% 20%, #a00000 0%, transparent 40%),
+                radial-gradient(circle at 40% 40%, #700000 0%, transparent 50%),
+                linear-gradient(45deg, #500000 0%, #800000 100%);
+            z-index: -3;
+        }
+
+        /* Scacchi fluttuanti */
+        .chessboard-container {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            overflow: hidden;
+        }
+
+        .chess-square {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            border: 3px solid #ffd700;
+            opacity: 0.3;
+            transform: rotate(45deg);
+            animation: float-chess 20s infinite linear;
+        }
+
+        .chess-square.red {
+            background-color: rgba(160, 0, 0, 0.7);
+        }
+
+        .chess-square.white {
+            background-color: rgba(255, 230, 230, 0.7);
+        }
+
+        /* Rose */
+        .roses-container {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .rose {
+            position: absolute;
+            font-size: 60px;
+            opacity: 0.4;
+            animation: float-rose 25s infinite ease-in-out;
+            text-shadow: 0 0 10px currentColor;
+            filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.3));
+        }
+
+        .rose.red {
+            color: #ff0000;
+        }
+
+        .rose.white {
+            color: #ffffff;
+        }
+
+        /* Contenuto */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+            padding: 30px;
+            background: rgba(100, 0, 0, 0.6);
+            border-radius: 20px;
+            border: 5px solid #ffd700;
+            box-shadow:
+                0 0 40px rgba(255, 0, 0, 0.5),
+                inset 0 0 40px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .queen-title {
+            font-size: 5rem;
+            color: #ffd700;
+            text-shadow:
+                0 0 20px #ff0000,
+                0 0 40px #ff0000,
+                0 5px 15px rgba(0, 0, 0, 0.8);
+            letter-spacing: 5px;
+            margin-bottom: 20px;
+            font-family: 'Garamond', serif;
+            text-transform: uppercase;
+            animation: title-glow 3s infinite alternate;
+        }
+
+        .queen-subtitle {
+            font-size: 2rem;
+            color: #ffb3b3;
+            font-style: italic;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+            letter-spacing: 2px;
+        }
+
+        /* Frase iconica */
+        .iconic-phrase {
+            text-align: center;
+            margin: 40px 0;
+            padding: 40px;
+            background: rgba(70, 0, 0, 0.8);
+            border-radius: 15px;
+            border: 4px solid #ff0000;
+            transform: perspective(500px) rotateX(5deg);
+            box-shadow:
+                0 20px 40px rgba(0, 0, 0, 0.5),
+                0 0 60px rgba(255, 0, 0, 0.4),
+                inset 0 0 30px rgba(255, 0, 0, 0.2);
+            animation: phrase-pulse 4s infinite alternate;
+            cursor: pointer;
+        }
+
+        .phrase-text {
+            font-size: 4.5rem;
+            color: #ffffff;
+            font-weight: bold;
+            text-shadow:
+                0 0 15px #ff0000,
+                0 0 30px #ff0000,
+                0 5px 10px rgba(0, 0, 0, 0.8);
+            letter-spacing: 3px;
+            font-family: 'Impact', sans-serif;
+        }
+
+        .phrase-subtext {
+            font-size: 1.5rem;
+            color: #ffd700;
+            margin-top: 20px;
+            font-style: italic;
+            letter-spacing: 4px;
+        }
+
+        /* Trono */
+        .throne-container {
+            margin: 60px auto;
+            width: 400px;
+            height: 500px;
+            perspective: 1000px;
+        }
+
+        .throne {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #8b0000 0%, #b30000 100%);
+            border-radius: 20px 20px 0 0;
+            position: relative;
+            animation: throne-float 8s infinite ease-in-out;
+            box-shadow:
+                0 30px 60px rgba(0, 0, 0, 0.6),
+                0 0 80px rgba(255, 0, 0, 0.3),
+                inset 0 0 50px rgba(255, 215, 0, 0.2);
+            border: 10px solid #ffd700;
+        }
+
+        .throne-back {
+            position: absolute;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            height: 200px;
+            background: linear-gradient(to bottom, #b30000, #800000);
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            border: 8px solid #ffd700;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.5);
+        }
+
+        .heart-throne {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 120px;
+            color: #ff0000;
+            text-shadow: 0 0 30px #ff0000;
+            animation: heartbeat 1.5s infinite;
+        }
+
+        /* Cuori cadenti */
+        .falling-hearts {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .falling-heart {
+            position: absolute;
+            font-size: 40px;
+            color: #ff0000;
+            opacity: 0.7;
+            animation: falling 15s infinite linear;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.7);
+        }
+
+        /* Torna indietro */
+        .back-button {
+            position: fixed;
+            top: 30px;
+            left: 30px;
+            padding: 15px 30px;
+            background: rgba(160, 0, 0, 0.8);
+            color: #ffd700;
+            border: 3px solid #ffd700;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 100;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: 0.3s ease;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+        }
+
+        .back-button:hover {
+            background: rgba(255, 0, 0, 0.9);
+            transform: scale(1.1);
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.7);
+        }
+
+        /* Animazioni */
+        @keyframes float-chess {
+            0% { transform: translateY(100vh) rotate(45deg); }
+            100% { transform: translateY(-200px) rotate(405deg); }
+        }
+
+        @keyframes float-rose {
+            0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.3; }
+            50% { transform: translateY(-50px) rotate(180deg); opacity: 0.6; }
+        }
+
+        @keyframes phrase-pulse {
+            0% {
+                box-shadow:
+                    0 20px 40px rgba(0,0,0,0.5),
+                    0 0 60px rgba(255,0,0,0.4),
+                    inset 0 0 30px rgba(255,0,0,0.2);
+                transform: perspective(500px) rotateX(5deg) scale(1);
+            }
+            100% {
+                box-shadow:
+                    0 20px 40px rgba(0,0,0,0.5),
+                    0 0 100px rgba(255,0,0,0.7),
+                    inset 0 0 50px rgba(255,0,0,0.3);
+                transform: perspective(500px) rotateX(5deg) scale(1.05);
+            }
+        }
+
+        @keyframes throne-float {
+            0%, 100% { transform: translateY(0) rotateX(10deg); }
+            50% { transform: translateY(-20px) rotateX(10deg); }
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.2); }
+        }
+
+        @keyframes falling {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.7; }
+            90% { opacity: 0.7; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes title-glow {
+            0% { text-shadow: 0 0 20px #ff0000, 0 0 40px #ff0000; }
+            100% { text-shadow: 0 0 40px #ff0000, 0 0 80px #ff0000; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="background"></div>
+    <div class="chessboard-container" id="chessboard"></div>
+    <div class="roses-container" id="roses"></div>
+    <div class="falling-hearts" id="fallingHearts"></div>
+
+    <a href="javascript:history.back()" class="back-button">← Torna</a>
+
+    <div class="container">
+        <header class="header">
+            <h1 class="queen-title">Regina di Cuori</h1>
+            <p class="queen-subtitle">La Tiranna del Paese delle Meraviglie</p>
+        </header>
+
+        <div class="iconic-phrase">
+            <div class="phrase-text">"TAGLIATEGLI LA TESTA!"</div>
+            <div class="phrase-subtext">La sua sentenza preferita</div>
+        </div>
+
+        <div class="throne-container">
+            <div class="throne">
+                <div class="throne-back"></div>
+                <div class="heart-throne">♥</div>
+            </div>
+        </div>
+    </div>
+
+<script>
+/* =======================
+   SCACCHI FLUTTUANTI
+======================= */
+const chessboard = document.getElementById("chessboard");
+["red", "white"].forEach(() => {});
+for (let i = 0; i < 20; i++) {
+    const square = document.createElement("div");
+    square.className = "chess-square " + (Math.random() > 0.5 ? "red" : "white");
+    square.style.left = (Math.random() * 100) + "%";
+    square.style.top = (Math.random() * 100) + "%";
+    square.style.animationDuration = (15 + Math.random() * 20) + "s";
+    square.style.animationDelay = (Math.random() * 20) + "s";
+    chessboard.appendChild(square);
+}
+
+/* =======================
+        ROSE
+======================= */
+const roses = document.getElementById("roses");
+for (let i = 0; i < 15; i++) {
+    const rose = document.createElement("div");
+    rose.className = "rose " + (Math.random() > 0.5 ? "red" : "white");
+    rose.innerHTML = "❀";
+    rose.style.left = (Math.random() * 100) + "%";
+    rose.style.top = (Math.random() * 100) + "%";
+    rose.style.fontSize = (30 + Math.random() * 50) + "px";
+    rose.style.animationDuration = (20 + Math.random() * 20) + "s";
+    roses.appendChild(rose);
+}
+
+/* =======================
+    CUORI CADENTI
+======================= */
+const fallingHearts = document.getElementById("fallingHearts");
+let heartCount = 0;
+const HEART_LIMIT = 30;
+
+function createFallingHeart() {
+    if (heartCount >= HEART_LIMIT) return;
+    heartCount++;
+
+    const heart = document.createElement("div");
+    heart.className = "falling-heart";
+    heart.innerHTML = "♥";
+    heart.style.left = (Math.random() * 100) + "%";
+    heart.style.fontSize = (20 + Math.random() * 30) + "px";
+
+    const duration = 10 + Math.random() * 20;
+    const delay = Math.random() * 5;
+    heart.style.animationDuration = duration + "s";
+    heart.style.animationDelay = delay + "s";
+
+    fallingHearts.appendChild(heart);
+
+    setTimeout(() => {
+        heart.remove();
+        heartCount--;
+    }, (duration + delay) * 1000);
+}
+setInterval(createFallingHeart, 800);
+
+/* =======================
+      FRASE INTERATTIVA
+======================= */
+const phraseElement = document.querySelector(".iconic-phrase");
+let audioContext;
+
+phraseElement.addEventListener("click", () => {
+    phraseElement.style.animation = "none";
+    setTimeout(() => phraseElement.style.animation = "phrase-pulse 4s infinite alternate", 300);
+
+    const blood = document.createElement("div");
+    blood.style.position = "fixed";
+    blood.style.inset = "0";
+    blood.style.background = "radial-gradient(circle, rgba(255,0,0,0.3), transparent 70%)";
+    blood.style.pointerEvents = "none";
+    blood.style.zIndex = 20;
+    blood.style.animation = "fadeOut 1s forwards";
+    document.body.appendChild(blood);
+
+    setTimeout(() => blood.remove(), 1000);
+
+    try {
+        if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        osc.connect(gain);
+        gain.connect(audioContext.destination);
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(200, audioContext.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(100, audioContext.currentTime + 0.5);
+        gain.gain.setValueAtTime(0.3, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 1);
+        osc.start();
+        osc.stop(audioContext.currentTime + 1);
+    } catch (e) {}
+});
+
+/* FadeOut keyframes */
+const style = document.createElement("style");
+style.textContent = `
+    @keyframes fadeOut {
+        0% { opacity: 1; }
+        100% { opacity: 0; }
+    }
+`;
+document.head.appendChild(style);
+</script>
+
+</body>
+</html>

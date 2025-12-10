@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Single-Card Flip Clock</title>
+
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #e9e9e9;
+    font-family: Arial, sans-serif;
+}
+#bgVideo {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    object-fit: cover;
+    z-index: -1;
+    pointer-events: none; /* 🔥 IMPORTANTISSIMO */
+}
+/* ---- BOTTONE BACK ---- */
+.back-button {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    background: #1c1c1c;
+    color: white;
+    padding: 12px 18px;
+    font-size: 18px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    cursor: pointer;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.back-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.25);
+}
+
+.back-button:active {
+    transform: translateY(1px);
+    box-shadow: 0 3px 8px rgba(0,0,0,0.18);
+}
+
+.back-button span {
+    font-weight: bold;
+}
+
+/* ---- TIMER ---- */
+
+.countdown-box {
+    background: #1c1c1c;
+    padding: 40px;
+    border-radius: 25px;
+    display: flex;
+    gap: 40px;
+    cursor: pointer;
+    box-shadow: 0 0 40px rgba(0,0,0,0.4);
+}
+
+.unit {
+    text-align: center;
+}
+
+.label {
+    color: #fff;
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+.flip-card {
+    position: relative;
+    width: 160px;
+    height: 200px;
+    background: #333;
+    border-radius: 15px;
+    color: #fff;
+    font-size: 100px;
+    font-weight: bold;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.flip-card span {
+    position: relative;
+    z-index: 2;
+}
+
+.flip-anim {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: #222;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 100px;
+    border-radius: 15px;
+    transform-origin: top;
+    transform: rotateX(-90deg);
+    opacity: 0;
+}
+
+@keyframes flipSingle {
+    0% {
+        transform: rotateX(-90deg);
+        opacity: 0;
+    }
+    50% {
+        opacity: 1;
+    }
+    100% {
+        transform: rotateX(0deg);
+        opacity: 1;
+    }
+}
+
+.flip-active {
+    animation: flipSingle 0.45s ease-out forwards;
+}
+</style>
+</head>
+<body>
+<!-- VIDEO DI SFONDO -->
+<video autoplay muted loop playsinline id="bgVideo">
+    <source src="video.mp4" type="video/mp4">
+</video>
+<!-- ⭐ Bottone Indietro -->
+<div class="back-button" onclick="window.history.back()">
+    <div>←</div>
+    <span>Go Back</span>
+</div>
+
+
+<!-- TIMER -->
+<div class="countdown-box" id="countdown">
+
+    <div class="unit">
+        <div class="label">HRS</div>
+        <div class="flip-card">
+            <span id="hourValue">01</span>
+            <div class="flip-anim" id="hourAnim">01</div>
+        </div>
+    </div>
+
+    <div class="unit">
+        <div class="label">MIN</div>
+        <div class="flip-card">
+            <span id="minValue">00</span>
+            <div class="flip-anim" id="minAnim">00</div>
+        </div>
+    </div>
+
+    <div class="unit">
+        <div class="label">SEC</div>
+        <div class="flip-card">
+            <span id="secValue">00</span>
+            <div class="flip-anim" id="secAnim">00</div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+let totalTime = 3600; // 1 ora
+let timeLeft = totalTime;
+let timer;
+
+function $(id) { return document.getElementById(id); }
+function format(n) { return n < 10 ? "0" + n : n; }
+
+function resetFlips() {
+    document.querySelectorAll(".flip-anim").forEach(el => {
+        el.classList.remove("flip-active");
+        el.style.transform = "rotateX(-90deg)";
+        el.style.opacity = "0";
+    });
+}
+
+function flipSingle(currentSpan, animDiv, nextValue) {
+    animDiv.textContent = nextValue;
+
+    animDiv.classList.remove("flip-active");
+    void animDiv.offsetWidth;
+    animDiv.classList.add("flip-active");
+
+    setTimeout(() => {
+        currentSpan.textContent = nextValue;
+    }, 200);
+}
+
+function updateDisplay() {
+    let hrs = Math.floor(timeLeft / 3600);
+    let mins = Math.floor((timeLeft % 3600) / 60);
+    let secs = timeLeft % 60;
+
+    $("hourValue").textContent = format(hrs);
+    $("minValue").textContent  = format(mins);
+    $("secValue").textContent  = format(secs);
+}
+
+function startCountdown() {
+    clearInterval(timer);
+    timeLeft = totalTime;
+    resetFlips();
+    updateDisplay();
+
+    setTimeout(() => {
+
+        timer = setInterval(() => {
+            timeLeft--;
+
+            if (timeLeft < 0) {
+                clearInterval(timer);
+                return;
+            }
+
+            let hrs  = Math.floor(timeLeft / 3600);
+            let mins = Math.floor((timeLeft % 3600) / 60);
+            let secs = timeLeft % 60;
+
+            flipSingle($("secValue"), $("secAnim"), format(secs));
+
+            if (secs === 59) {
+                flipSingle($("minValue"), $("minAnim"), format(mins));
+            }
+
+            if (mins === 59 && secs === 59) {
+                flipSingle($("hourValue"), $("hourAnim"), format(hrs));
+            }
+
+        }, 1000);
+
+    }, 50);
+}
+
+// ✅ Parte solo quando l'utente clicca
+$("countdown").addEventListener("click", startCountdown);
+
+// startCountdown(); <- rimosso
+</script>
+
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>La Sala da Tè del Cappellaio - Wonderland</title>
+
+<style>
+/* ===========================
+   STILE GENERALE
+   =========================== */
+body {
+    margin: 0;
+    padding: 0;
+    font-family: "Georgia", serif;
+    background: radial-gradient(circle at center, #1b001f, #0a0010);
+    color: #f5eaff;
+    overflow-x: hidden;
+    text-align: center;
+    transition: background 1s ease;
+}
+
+h1 {
+    margin-top: 50px;
+    font-size: 3.8rem;
+    letter-spacing: 2px;
+    text-shadow: 0 0 20px #ff9dfd, 0 0 40px #b400ff;
+}
+
+.subtitle {
+    opacity: 0.8;
+    font-size: 1.5rem;
+    margin-bottom: 50px;
+    text-shadow: 0 0 8px #ff9dfd;
+}
+
+/* ===========================
+   ANIMAZIONI PSICHEDELICHE
+   =========================== */
+@keyframes hueShift {
+    0% { filter: hue-rotate(0deg); }
+    25% { filter: hue-rotate(60deg); }
+    50% { filter: hue-rotate(120deg); }
+    75% { filter: hue-rotate(180deg); }
+    100% { filter: hue-rotate(0deg); }
+}
+
+@keyframes float {
+    0%   { transform: translateY(0) rotate(0deg); }
+    50%  { transform: translateY(-15px) rotate(2deg); }
+    100% { transform: translateY(0) rotate(0deg); }
+}
+
+/* ===========================
+   TAVOLO E TAZZE
+   =========================== */
+.table-area {
+    margin-top: 40px;
+    display: flex;
+    justify-content: center;
+    gap: 80px;
+    flex-wrap: wrap;
+}
+
+.cup {
+    width: 160px;
+    animation: float 5s ease-in-out infinite;
+    cursor: pointer;
+    transition: transform 0.5s ease, filter 0.5s ease, box-shadow 0.3s ease;
+}
+
+.cup:hover {
+    transform: scale(1.2) rotate(-5deg);
+    filter: drop-shadow(0 0 20px #ffb3ff);
+    box-shadow: 0 10px 30px rgba(255, 255, 255, 0.2);
+}
+
+/* ===========================
+   BALLOON / FRASE
+   =========================== */
+.quote-box {
+    margin-top: 35px;
+    font-size: 1.5rem;
+    min-height: 50px;
+    opacity: 0;
+    transition: opacity 0.8s ease, transform 0.3s ease;
+    color: #ffddff;
+    text-shadow: 0 0 8px #ff88ff;
+}
+
+/* ===========================
+   COPPOLA DEL CAPPELLAIO (SVG)
+   =========================== */
+.hats {
+    margin-top: 60px;
+    display: flex;
+    justify-content: center;
+    gap: 100px;
+}
+
+.hat {
+    width: 220px;
+    animation: float 6s ease-in-out infinite;
+    transition: transform 0.4s ease, filter 0.4s ease;
+}
+
+.hat:hover {
+    transform: scale(1.15) rotate(3deg);
+    filter: drop-shadow(0 0 25px #ff99ff);
+}
+
+/* ===========================
+   EFFETTO GLOBALE
+   =========================== */
+body:hover {
+    animation: hueShift 12s infinite linear;
+}
+</style>
+
+</head>
+<body>
+
+<h1>La Sala da Tè del Cappellaio</h1>
+<p class="subtitle">È sempre l’ora del tè… o forse no?</p>
+
+<div class="table-area">
+    <div class="cup" data-quote="«È sempre l’ora del tè!»">
+        <svg viewBox="0 0 200 200">
+            <ellipse cx="100" cy="150" rx="65" ry="15" fill="#3d0f60"/>
+            <rect x="45" y="60" width="110" height="90" rx="25" fill="#8b4cff"/>
+            <ellipse cx="100" cy="60" rx="55" ry="20" fill="#cba2ff"/>
+            <path d="M155 95 C180 90, 180 135, 155 130" fill="none" stroke="#cba2ff" stroke-width="10" stroke-linecap="round"/>
+        </svg>
+    </div>
+
+    <div class="cup" data-quote="«Il Tempo… mi ha abbandonato!»">
+        <svg viewBox="0 0 200 200">
+            <ellipse cx="100" cy="150" rx="60" ry="14" fill="#280a4a"/>
+            <rect x="50" y="55" width="100" height="95" rx="20" fill="#a46aff"/>
+            <ellipse cx="100" cy="55" rx="50" ry="18" fill="#d9baff"/>
+            <path d="M150 95 C175 90, 175 135, 150 130" fill="none" stroke="#d9baff" stroke-width="9" stroke-linecap="round"/>
+        </svg>
+    </div>
+
+    <div class="cup" data-quote="«Siamo tutti matti qui.»">
+        <svg viewBox="0 0 200 200">
+            <ellipse cx="100" cy="150" rx="62" ry="16" fill="#300a55"/>
+            <rect x="48" y="58" width="105" height="90" rx="22" fill="#7427b8"/>
+            <ellipse cx="100" cy="58" rx="52" ry="20" fill="#c894ff"/>
+            <path d="M150 100 C170 95, 170 125, 150 120" fill="none" stroke="#c894ff" stroke-width="8"/>
+        </svg>
+    </div>
+</div>
+
+<div id="quote" class="quote-box"></div>
+
+<div class="hats">
+    <div class="hat">
+        <svg viewBox="0 0 300 300">
+            <ellipse cx="150" cy="250" rx="120" ry="25" fill="#220533"/>
+            <rect x="80" y="80" width="140" height="170" rx="40" fill="#3b0e5d"/>
+            <ellipse cx="150" cy="80" rx="70" ry="30" fill="#6a32a0"/>
+            <rect x="100" y="130" width="100" height="40" fill="#ff8dfa"/>
+        </svg>
+    </div>
+
+    <div class="hat">
+        <svg viewBox="0 0 300 300">
+            <ellipse cx="150" cy="250" rx="115" ry="22" fill="#1d0730"/>
+            <rect x="75" y="70" width="150" height="180" rx="50" fill="#4d167a"/>
+            <ellipse cx="150" cy="70" rx="75" ry="28" fill="#8752c6"/>
+            <rect x="105" y="135" width="90" height="35" fill="#ffb3f7"/>
+        </svg>
+    </div>
+</div>
+
+<script>
+const quoteBox = document.getElementById("quote");
+
+document.querySelectorAll(".cup").forEach(cup => {
+    cup.addEventListener("click", () => {
+        quoteBox.textContent = cup.getAttribute("data-quote");
+        quoteBox.style.opacity = 1;
+
+        // effetto vibrazione leggera
+        quoteBox.style.transform = "scale(1.08) rotate(-2deg)";
+        setTimeout(() => {
+            quoteBox.style.transform = "scale(1) rotate(0deg)";
+        }, 250);
+    });
+});
+</script>
+
+</body>
+</html>

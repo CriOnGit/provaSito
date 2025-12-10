@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Alice in Wonderland — Benvenuto</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+</head>
+
+<body>
+  <div class="stage" id="stage">
+    <div class="panel-left">
+
+      <h1 class="logo">Alice in Wonderland</h1>
+
+      <p class="subtitle">It's time to enter the Wonderland</p>
+
+      <div class="keyhole-wrap" onclick="location.href='bosco.html'">
+
+        <svg class="keyhole" viewBox="0 0 300 420" xmlns="http://www.w3.org/2000/svg">
+
+          <defs>
+            <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%"  stop-color="#f7e9a0"/>
+              <stop offset="40%" stop-color="#d3b05a"/>
+              <stop offset="80%" stop-color="#a88432"/>
+              <stop offset="100%" stop-color="#f0d67c"/>
+            </linearGradient>
+
+            <clipPath id="keymask">
+              <path d="
+                M150 40
+                A60 60 0 1 1 149.9 40
+                M110 100
+                L190 100
+                L225 360
+                L75 360
+                Z
+              " />
+            </clipPath>
+          </defs>
+
+          <path d="
+            M150 40
+            A60 60 0 1 1 149.9 40
+            M110 100
+            L190 100
+            L225 360
+            L75 360
+            Z
+          "
+          fill="none"
+          stroke="url(#gold)"
+          stroke-width="28"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+          />
+
+          <image href="boscoSfondo.jpg"
+                 width="300"
+                 height="420"
+                 preserveAspectRatio="xMidYMid slice"
+                 clip-path="url(#keymask)" />
+
+        </svg>
+
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>
